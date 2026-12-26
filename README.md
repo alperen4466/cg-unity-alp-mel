@@ -1,0 +1,107 @@
+# The Last of Run • Orbital rescue
+
+[Play The Last of Run](https://alperen4466.github.io/cg-unity-alp-mel/) · [HD mode](https://alperen4466.github.io/cg-unity-alp-mel/?hd=1)  
+[Captioned demo](https://github.com/alperen4466/cg-unity-alp-mel/releases/download/v1.0/The-Last-of-Run-Demo.mp4) · [Windows v1.0](https://github.com/alperen4466/cg-unity-alp-mel/releases/tag/v1.0)  
+**International Balkan University · Computer Graphics · Winter 2026/27**  
+**Team** — Alperen Günışık and Melik Terziqi. Individual contributions pending confirmation.
+
+## Mission
+
+The station has five minutes of reserve power. A stranded astronaut must cross the dock, foundry and reactor before the escape pod can launch. Each sector contains three amber ion cells, moving laser beams and a cyan relay. Returning three cells lets the astronaut enter a short sequence to lower the gate. Laser hits consume shield charges, with two seconds of protection after a hit. Each restored relay recovers one charge up to the maximum of four. Crossing the final cyan strip completes the rescue.
+
+## Open and build
+
+1. Use Unity 6 LTS **6000.0.85f2**, Built-in Render Pipeline, with Web Build Support. Open the folder containing Assets, Packages and ProjectSettings. Allow Package Manager to resolve the manifest. Enable the new Input System if prompted and restart. Check Active Input Handling in Player Settings.
+2. Open Assets/Station/Helio.unity or select **Helio → 1 Create station**. The generated scene is editable. Keep its .meta files and commit the generated Station folder after verifying it. The generator opens an existing scene without rebuilding it.
+3. Run **Helio → Validate station**, then **Helio → 2 Bake probes**. Inspect the lighting data and check the Reflection Probe in the Inspector. If necessary bake its snapshot manually. Review the gate clip in the Animation window and author your own eased keys. Check Visible Meta Files and Force Text.
+4. Play the scene. Check all sectors, active physics, graphics settings and controls. Capture three distinct gameplay screens with F9 in the Editor. Add an animated GIF and link all captures here.
+5. Switch to the Windows build profile, then choose **Helio → 3 Windows**. The ZIP goes into Build. For Web select the Web profile and choose **Helio → 4 WebGL**. Serve Build/Web via HTTP. Test in a private desktop browser. Verify a load time below one minute and at least 30 FPS in Chrome, Edge and Firefox. These are acceptance targets.
+6. After review, use a course repository named cg-unity-<team-or-surname>. Publish the approved Web files to GitHub Pages or itch.io. Attach the tested desktop ZIP to release v1.0. Link the live site, release and demo here and submit both required links on the course page.
+
+## Controls
+
+| Input | Action |
+|---|---|
+| Enter or Start | Begin |
+| WASD | Move relative to the deck |
+| Left click | Cast a camera ray at a nearby cell |
+| E | Scan the nearest cell or open a nearby relay |
+| 1, 2, 3 | Enter the displayed relay sequence |
+| C | Change the camera field of view |
+| Esc | Close the relay or pause and resume |
+| R | Restart |
+| F3 | Display FPS and toggle shadows or post-processing |
+| F9 | Save an Editor screenshot in Docs/Captures |
+
+## Screenshots and verification
+
+The Windows test collected all nine cells and reached **EVACUATED** in 76.8 seconds of mission time. The demo is a silent, slowed replay of this automated run with explanatory captions. Human playtime, browser frame rates and the published URL are still pending.
+
+![Title screen](Docs/Captures/0012.jpg)
+![Dock and first cell](Docs/Captures/0115.jpg)
+![Approaching the first airlock](Docs/Captures/0350.jpg)
+![Foundry](Docs/Captures/0670.jpg)
+![Evacuation](Docs/Captures/1260.jpg)
+![Pickup sequence](Docs/Captures/Pickup.gif)
+ The published game uses Unity WebGL. The default web page scales rendering to 65% of the canvas dimensions. Use the HD link for full resolution. See Docs/Review.md for the remaining acceptance checks.
+
+## Course mapping
+
+All object paths refer to the generated Helio scene. M denotes a mandatory item, B an optional item. The table describes source design. Authorship, manual editing, baking and runtime verification still need review.
+
+| Requirement | Object and implementation | How it works |
+|---|---|---|
+| 3.1 M hierarchy | Explorer → Suit → Hip → Helmet, Editor/Systems.cs | A helmet offset stays local while the pilot turns in world space. |
+| M scripted transforms | Sector → Surveyor, Mission.Update | Elapsed time advances displacement, spin and pulse scale. |
+| M rotation | Explorer, Mission.FixedUpdate | LookRotation constructs the target rotation. Slerp interpolates orientations without an Euler angle decomposition whose axes can align and lose a degree of freedom. |
+| M projection | Main Camera, Mission.Follow | C changes vertical FOV between 62 and 42 degrees. |
+| M coordinate chain | Ion, Ceramic.shader | Model, view and projection are explained below. |
+| B displacement | Beacon, Flux.shader | A sine wave offsets vertices along their normals. |
+| B follow | Main Camera, Mission.Follow | Manual vector offset and exponential interpolation. No custom dot/cross basis claimed. |
+| 3.2 M Blender | Cell → Ion, Source/Ion.blend | Scripted stepped capsule with 12-sided rings and FBX export. Student-authored replacement required. |
+| M mesh | Cell → Beacon, OrbitMesh.Ring | 80 segments, 162 vertices, 160 triangles, UV seam and recalculated normals. |
+| M curve | Surveyor, OrbitMesh.Point | Three interpolation stages implement a cubic Bézier curve. |
+| B CSG, sculpt, voxels and LOD | Outside current scope | No credit claimed. |
+| 3.3 M unwrap | Ion, Source/cell.py | Smart UV projection with island margins and a packed texture. Inspect UV stretch before delivery. |
+| M PBR | Tiles, Station.Materials | Albedo, tangent normal and metallic red channel with smoothness in alpha. |
+| M tiling and scrolling | Tiles and Beam | Four by seven repeats per sector. Flux scrolls UV.y with shader time. |
+| M procedural texture | Hull, Source/art.py | Code constructs seams, fasteners, vents and hazard stripes from pixel coordinates. Flux also computes bands per fragment. |
+| M sky and filtering | Night, Orbit.png | The panoramic sky and maps use trilinear mip filtering to reduce shimmering as surfaces recede. |
+| B render texture, decals and blending | Outside current scope | No credit claimed. |
+| 3.4 M two shaders | Amber and Signal | Ceramic handles opaque lighting. Flux renders energy bands. |
+| M lighting model | Ion, Ceramic.shader | A clamped normal–light dot product supplies Lambert diffuse. The light–view half-vector supplies a Blinn–Phong highlight. |
+| M normals | Tiles, Relief.png | The deck shader reads the normal map in tangent space. |
+| M transparency | Relay, Flux.shader | Source alpha controls additive blending with depth writes disabled. |
+| B advanced shading | Beacon, Flux.shader | Vertex displacement only. No shading comparison or parallax mode. |
+| 3.5 M lights | Directional, Point and Spot, Systems.cs | A directional key casts real-time shadows. Sector lights mark the deck and terminals. Verify bias on hardware. |
+| M probes | Lighting grid and Reflection | A two-height probe grid and a baked reflection volume require the bake step. |
+| M post | Optics, Systems.cs | Linear color, HDR grading, ACES, bloom and FXAA. Check the Web profile. |
+| M picking | Main Camera, Mission.Scan | Physics.Raycast checks visibility before distance and collection. |
+| M culling and FPS | Main Camera | Frustum and camera occlusion options enabled. Occlusion data and actual frame rate require verification. |
+| B custom post, motion blur or SSAO | Outside current scope | No credit claimed. |
+| B diagnostics | Flight director, Mission.OnGUI | F3 exposes frame rate and two effect toggles. |
+| 3.6 M keyframes | Airlock, Station.Bay | Generated ease-in/out clip moves the gate down. The Animation window authoring step remains outstanding. |
+| M skeletal animation | Explorer → Suit, Systems.Pilot | Five bones, skin weights and two looped clips mixed by the Speed parameter. |
+| M simulation | Explorer, Shield.cs | Rigidbody gravity, capsule, deck colliders and OnTriggerStay handle hazards. |
+| M particles | Ion spray, Mission | A short burst marks pickups and hits. |
+| B IK, cloth, springs, crowds and ML | Outside current scope | No credit claimed. |
+| 3.7 M controls | Flight director, Mission.Update | Keyboard and mouse use the Unity Input System. |
+| M menus | Mission.OnGUI | Start, instructions, pause, failure, extraction and retry. |
+| M sound | Flight director, Mission.Tone | Two synthesized, decaying non-musical signals identify success and damage. |
+
+### From vertices to pixels
+
+For a vertex of the cell, the model matrix places the mesh in world coordinates. The inverse camera transform maps that position into view space. Perspective projection maps it into clip space. The GPU divides by w and maps the result into the viewport. Ceramic uses UnityObjectToClipPos for this chain and keeps the normal, eye and lighting vectors in world space for consistent dot products.
+
+## Credits, contributions and AI disclosure
+
+OpenAI Codex generated this prototype, including the C# scripts, shaders, Blender generator, textures, sound synthesis, documentation and tests. The team has yet to confirm individual contributions. The course requires student-authored mandatory features and an explanation of every line and shader node. Replace or independently implement the assessed work and record each member's actual contribution before submission. A local Codex commit does not satisfy the required history of 20 meaningful student commits across several weeks.
+
+- [Unity](https://unity.com/legal) and built-in primitives under the applicable Unity terms.
+- [Input System 1.11.2](https://docs.unity3d.com/Packages/com.unity.inputsystem@1.11/manual/index.html), [Post Processing 3.4.0](https://docs.unity3d.com/Packages/com.unity.postprocessing@3.4/manual/index.html) and [uGUI](https://docs.unity3d.com/Packages/com.unity.ugui@2.0/manual/index.html). See the package LICENSE files for Unity's package terms.
+- [Blender 4.3.2](https://www.blender.org/about/license/) is GPL software used to generate the capsule. Source/art.py uses [NumPy](https://numpy.org/doc/stable/license.html) and [Pillow](https://pillow.readthedocs.io/en/stable/about.html#license) offline. The textures and model are included.
+- The optional standalone preview embeds [Three.js r160](https://github.com/mrdoob/three.js/tree/r160) under MIT with the license included. The Unity project has no Three.js dependency.
+
+
+
+
