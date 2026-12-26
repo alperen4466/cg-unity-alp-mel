@@ -26,3 +26,11 @@ Unity WebGL compiled successfully. Chrome opened the start menu and entered the 
 Both Windows input simulations completed all three sectors and evacuated. Full Mission took 183.68 simulated seconds with -flightTest -fullRoute -nographics. Quick Run took 78.70 simulated seconds with -flightTest. These times do not measure a first-time human player.
 
 The local WebGL Balanced build reached Dock with 420 seconds on the clock. A two-second sample in the in-app browser on an RTX 3060 Laptop GPU recorded 144 draw frames per second. The first draw took 1.35 seconds on localhost. Earlier Chrome tests fell below 30 FPS even on a blank WebGL control. Sustained performance in Chrome remains unverified.
+
+## Public build and capture checks, 27 December 2026
+
+- Chrome, public Lite URL, Dock, F3 overlay. Two readings of 2 and 4 FPS fell below the 30 FPS target. The earlier blank control also ran slowly. The cause remains unknown.
+- Edge InPrivate loaded the public Lite menu. Gameplay, sustained performance and a cold load under 60 seconds remain unconfirmed. Firefox remains untested.
+- Blender 4.3.2 reimported Ion.fbx. Select Overlap selected zero UV loops. The mean absolute difference between geometric and UV triangle angles was 5.06 degrees and the maximum was 28.09 degrees. Inspect the largest deviations before claiming a distortion-free unwrap.
+- The Windows capture run completed all three sectors in 183.68 simulated seconds and produced 2,884 frames. Use Station.CaptureBuild in Unity batch mode with the Windows target, then launch the resulting player with -flightTest -fullRoute -recordRoute in a visible window. The player writes JPEG frames to FlightTest next to the executable. Use a fresh writable build directory.
+- Editor settings use Visible Meta Files and Force Text. The three gate clips still use code-generated easing. To author a replacement, select the Airlock in each sector and open Window > Animation > Animation. Edit the corresponding Gate0, Gate1 or Gate2 clip. Record the local Y position at the closed and open poses. Use the Curves view to soften the start and stop. Verify the clearance and collision timing during play. Preserve the Open clip binding and save the scene.

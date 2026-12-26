@@ -26,7 +26,7 @@ public class FlightTest : MonoBehaviour
         device=InputSystem.AddDevice<Keyboard>();
         Time.captureFramerate=30;
         extended=System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-fullRoute")>=0;
-        if(!extended)StartCoroutine(Record());
+        if(!extended || System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-recordRoute")>=0)StartCoroutine(Record());
         yield return new WaitForSeconds(2);
         yield return Tap(extended?Key.Enter:Key.Q);
         yield return new WaitForSeconds(1);
@@ -86,7 +86,7 @@ public class FlightTest : MonoBehaviour
         Press();yield return null;yield return null;
     }
     IEnumerator Record(){
-        while(frame<3600){
+        while(frame<9000){
             yield return new WaitForEndOfFrame();
             if(frame%2==0){
                 var texture=ScreenCapture.CaptureScreenshotAsTexture();
@@ -99,3 +99,4 @@ public class FlightTest : MonoBehaviour
     }
 }
 #endif
+

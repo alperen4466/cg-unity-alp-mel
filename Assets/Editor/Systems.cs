@@ -112,6 +112,7 @@ public static partial class Station
         string zip="Build/The-Last-of-Run-v1.1-"+System.DateTime.Now.ToString("yyyyMMdd-HHmmss")+".zip";
         ZipFile.CreateFromDirectory("Build/Win11",zip);
     }
+    public static void CaptureBuild(){Build(BuildTarget.StandaloneWindows64,"Build/Capture/The Last of Run.exe");}
     [MenuItem("Helio/4 WebGL")]
     public static void Web(){Build(BuildTarget.WebGL,"Build/Web");}
     static void Build(BuildTarget platform,string path){
@@ -120,4 +121,5 @@ public static partial class Station
         if(report.summary.result!=UnityEditor.Build.Reporting.BuildResult.Succeeded)throw new System.Exception("Build failed: "+platform);
     }
 }
+
 

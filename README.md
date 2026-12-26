@@ -1,9 +1,10 @@
 # The Last of Run • Orbital rescue
 
 [Play The Last of Run](https://alperen4466.github.io/cg-unity-alp-mel/) · [Lite mode](https://alperen4466.github.io/cg-unity-alp-mel/?lite=1) · [HD mode](https://alperen4466.github.io/cg-unity-alp-mel/?hd=1)  
+[Full Mission video on Google Drive](https://drive.google.com/file/d/1f3AvaGWfh8k0TapFpBLTFdXGZhl3YDsU/view) · [Presentation slides](Docs/The-Last-of-Run.pptx) · [Windows v1.0 release](https://github.com/alperen4466/cg-unity-alp-mel/releases/tag/v1.0)  
 [Quick Run demo, original v1.0](https://github.com/alperen4466/cg-unity-alp-mel/releases/download/v1.0/The-Last-of-Run-Demo.mp4) · [Windows v1.1](https://github.com/alperen4466/cg-unity-alp-mel/releases/tag/v1.1)  
 **International Balkan University · Computer Graphics · Winter 2026/27**  
-**Team** — Alperen Günışık and Melik Terziqi. Individual contributions pending confirmation.
+**Team** — Alperen Günışık and Melik Terziqi. Student IDs and individual contributions have not been supplied.
 
 [Project proposal](Docs/Proposal.md) · [Test notes](Docs/Verification.md) · [Oral exam practice](Docs/Oral-exam.md)
 
@@ -18,8 +19,6 @@ Choose **Full Mission** for a seven-minute rescue or **Quick Run** for the origi
 3. Run **Helio → Validate station**, then **Helio → 2 Bake probes**. Inspect the lighting data and check the Reflection Probe in the Inspector. If necessary bake its snapshot manually. Review the gate clip in the Animation window and author your own eased keys. Check Visible Meta Files and Force Text.
 4. Play the scene. Check all sectors, active physics, graphics settings and controls. Capture three distinct gameplay screens with F9 in the Editor. Add an animated GIF and link all captures here.
 5. Switch to the Windows build profile, then choose **Helio → 3 Windows**. The ZIP goes into Build alongside Win11. For Web select the Web profile and choose **Helio → 4 WebGL**. Run python Source/webpage.py after a fresh build to install the quality selector. Serve Build/Web via HTTP. Test in a private desktop browser. Verify a load time below one minute and at least 30 FPS in Chrome, Edge and Firefox. These are acceptance targets.
-6. After review, use a course repository named cg-unity-<team-or-surname>. Publish the approved Web files to GitHub Pages or itch.io. Attach the tested desktop ZIP to release v1.0. Link the live site, release and demo here and submit both required links on the course page.
-
 ## Controls
 
 | Input | Action |
@@ -39,15 +38,9 @@ Choose **Full Mission** for a seven-minute rescue or **Quick Run** for the origi
 
 ## Screenshots and verification
 
-The original Windows v1.0 test collected all nine cells and reached **EVACUATED** in 76.8 seconds of mission time. The demo is a silent, slowed replay of this automated run with explanatory captions. Human playtime, browser frame rates and the published URL are still pending.
+The 2 min 24 s video shows a complete automated Full Mission run. The recorder samples 15 frames per simulated second and plays them at 20 frames per second. English captions explain the graphics techniques. The recording is silent and does not demonstrate sound, manual animation authoring or every editor setting. The v1.0 video covers the earlier short route.
 
-![Title screen](Docs/Captures/0012.jpg)
-![Dock and first cell](Docs/Captures/0115.jpg)
-![Approaching the first airlock](Docs/Captures/0350.jpg)
-![Foundry](Docs/Captures/0670.jpg)
-![Evacuation](Docs/Captures/1260.jpg)
-![Pickup sequence](Docs/Captures/Pickup.gif)
- The published game uses Unity WebGL. Lite renders at 55% on each axis and disables shadows and post-processing. Balanced uses 80% and HD uses 100%. Switching quality restarts the game. The F3 counter measures frames over a wall-clock interval of at least one second. See Docs/Review.md for the remaining acceptance checks.
+The v1.1 Windows test completed Full Mission in 183.68 simulated seconds and Quick Run in 78.70. Human playtime remains unmeasured. The public Lite build reached the Dock in Chrome but displayed 2 and 4 FPS on this test machine. Edge InPrivate reached the menu. See [verification details](Docs/Verification.md) for browser limitations.
 
 ## Course mapping
 
@@ -66,7 +59,7 @@ All object paths refer to the generated Helio scene. M denotes a mandatory item,
 | M mesh | Cell → Beacon, OrbitMesh.Ring | 80 segments, 162 vertices, 160 triangles, UV seam and recalculated normals. |
 | M curve | Surveyor, OrbitMesh.Point | Three interpolation stages implement a cubic Bézier curve. |
 | B CSG, sculpt, voxels and LOD | Outside current scope | No credit claimed. |
-| 3.3 M unwrap | Ion, Source/cell.py | Smart UV projection with island margins and a packed texture. Inspect UV stretch before delivery. |
+| 3.3 M unwrap | Ion, Source/cell.py | Smart UV projection with island margins and a packed texture. Blender found no overlap. Angular distortion remains. |
 | M PBR | Tiles, Station.Materials | Albedo, tangent normal and metallic red channel with smoothness in alpha. |
 | M tiling and scrolling | Tiles and Beam | Four by seven repeats per sector. Flux scrolls UV.y with shader time. |
 | M procedural texture | Hull, Source/art.py | Code constructs seams, fasteners, vents and hazard stripes from pixel coordinates. Flux also computes bands per fragment. |
@@ -78,10 +71,10 @@ All object paths refer to the generated Helio scene. M denotes a mandatory item,
 | M transparency | Relay, Flux.shader | Source alpha controls additive blending with depth writes disabled. |
 | B advanced shading | Beacon, Flux.shader | Vertex displacement only. No shading comparison or parallax mode. |
 | 3.5 M lights | Directional, Point and Spot, Systems.cs | A directional key casts real-time shadows. Sector lights mark the deck and terminals. Verify bias on hardware. |
-| M probes | Lighting grid and Reflection | A two-height probe grid and a baked reflection volume require the bake step. |
+| M probes | Lighting grid and Reflection | Unity generated lighting data and reflection cubemaps. Re-bake after changing the scene. |
 | M post | Optics, Systems.cs | Linear color, HDR grading, ACES, bloom and FXAA. Check the Web profile. |
 | M picking | Main Camera, Mission.Scan | Physics.Raycast checks visibility before distance and collection. |
-| M culling and FPS | Main Camera | Frustum and camera occlusion options enabled. Occlusion data and actual frame rate require verification. |
+| M culling and FPS | Main Camera | Frustum and camera occlusion options enabled. Chrome Lite fell below 30 FPS. Baked occlusion data remains unverified. |
 | B custom post, motion blur or SSAO | Outside current scope | No credit claimed. |
 | B diagnostics | Flight director, Mission.OnGUI | F3 exposes frame rate and two effect toggles. |
 | 3.6 M keyframes | Airlock, Station.Bay | Generated ease-in/out clip moves the gate down. The Animation window authoring step remains outstanding. |
@@ -97,9 +90,13 @@ All object paths refer to the generated Helio scene. M denotes a mandatory item,
 
 For a vertex of the cell, the model matrix places the mesh in world coordinates. The inverse camera transform maps that position into view space. Perspective projection maps it into clip space. The GPU divides by w and maps the result into the viewport. Ceramic uses UnityObjectToClipPos for this chain and keeps the normal, eye and lighting vectors in world space for consistent dot products.
 
+## Team contributions
+
+Alperen Günışık and Melik Terziqi are the named team members. Neither has a verified individual commit in this repository. The automated prototype and release work carry the Codex author name.
+
 ## Credits, contributions and AI disclosure
 
-OpenAI Codex generated this prototype, including the C# scripts, shaders, Blender generator, textures, sound synthesis, documentation and tests. The team has yet to confirm individual contributions. The course requires student-authored mandatory features and an explanation of every line and shader node. Replace or independently implement the assessed work and record each member's actual contribution before submission. Codex also prepared the extended mission, test automation and oral practice material. The published history does not satisfy the required history of 20 meaningful student commits across several weeks.
+OpenAI Codex prepared the English slides, automated capture and captions. OpenAI Codex generated this prototype, including the C# scripts, shaders, Blender generator, textures, sound synthesis, documentation and tests. The team has yet to confirm individual contributions. The course requires student-authored mandatory features and an explanation of every line and shader node. Replace or independently implement the assessed work and record each member's actual contribution before submission. Codex also prepared the extended mission, test automation and oral practice material. The published history does not satisfy the required history of 20 meaningful student commits across several weeks.
 
 - [Unity](https://unity.com/legal) and built-in primitives under the applicable Unity terms.
 - [Input System 1.11.2](https://docs.unity3d.com/Packages/com.unity.inputsystem@1.11/manual/index.html), [Post Processing 3.4.0](https://docs.unity3d.com/Packages/com.unity.postprocessing@3.4/manual/index.html) and [uGUI](https://docs.unity3d.com/Packages/com.unity.ugui@2.0/manual/index.html). See the package LICENSE files for Unity's package terms.
