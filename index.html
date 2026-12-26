@@ -6,7 +6,18 @@
     <title>Unity Web Player | The Last of Run</title>
     <link rel="shortcut icon" href="TemplateData/favicon.ico">
     <link rel="stylesheet" href="TemplateData/style.css">
-  </head>
+  <style>
+body{background:#060f1f;color:#d5f3ff;font-family:Arial,sans-serif}
+#unity-canvas{display:block;outline:none}
+#unity-footer{display:flex;align-items:center;gap:12px;padding-top:9px}
+#unity-logo-title-footer{filter:invert(1);margin-right:auto}
+#unity-build-title{font-size:14px}
+#unity-fullscreen-button{order:3}
+#modes{display:flex;gap:3px;border:1px solid #28425b;border-radius:7px;padding:3px}
+#modes a{color:#b8cfe2;font-size:13px;padding:7px 12px;text-decoration:none;border-radius:4px}
+#modes a[aria-current],#modes a:hover{background:#5cf3d8;color:#08162b}
+@media(max-width:670px){#unity-build-title,#unity-logo-title-footer{display:none}}
+</style></head>
   <body>
     <div id="unity-container" class="unity-desktop">
       <canvas id="unity-canvas" width=1280 height=720 tabindex="-1"></canvas>
@@ -19,6 +30,9 @@
       <div id="unity-warning"> </div>
       <div id="unity-footer">
         <div id="unity-logo-title-footer"></div>
+<nav id="modes" aria-label="Graphics quality" title="Switching quality restarts the game">
+<a href="?lite=1">Lite</a><a href="?balanced=1">Balanced</a><a href="?hd=1">HD</a>
+</nav>
         <div id="unity-fullscreen-button"></div>
         <div id="unity-build-title">The Last of Run</div>
       </div>
@@ -52,12 +66,12 @@
       }
 
       var buildUrl = "Build";
-      var loaderUrl = buildUrl + "/Web.loader.js";
+      var loaderUrl = buildUrl + "/Web.loader.js?v=1.1";
       var config = {
         arguments: [],
-        dataUrl: buildUrl + "/Web.data",
-        frameworkUrl: buildUrl + "/Web.framework.js",
-        codeUrl: buildUrl + "/Web.wasm",
+        dataUrl: buildUrl + "/Web.data?v=1.1",
+        frameworkUrl: buildUrl + "/Web.framework.js?v=1.1",
+        codeUrl: buildUrl + "/Web.wasm?v=1.1",
         streamingAssetsUrl: "StreamingAssets",
         companyName: "DefaultCompany",
         productName: "The Last of Run",
@@ -71,15 +85,13 @@
         // },
       };
 
-      // By default, Unity keeps WebGL canvas render target size matched with
-      // the DOM size of the canvas element (scaled by window.devicePixelRatio)
-      // Set this to false if you want to decouple this synchronization from
-      // happening inside the engine, and you would instead like to size up
-      // the canvas DOM size and WebGL render target sizes yourself.
-      config.devicePixelRatio = location.search.includes('hd=1') ? 1 : 0.65;
-      document.body.style.background = '#060f1f';
-      document.body.style.color = '#d5f3ff';
-
+      const params = new URLSearchParams(location.search);
+      const mode = params.get('lite')==='1'?0:params.get('hd')==='1'?2:1;
+      const choices=document.querySelectorAll('#modes a');
+      choices[mode].setAttribute('aria-current','page');
+      for (const link of choices) link.onclick=()=>confirm('Switching quality restarts the game. Continue?');
+      config.devicePixelRatio = [0.55,0.80,1][mode];
+      document.querySelector('#unity-fullscreen-button').title='Full screen';
       // If you would like all file writes inside Unity Application.persistentDataPath
       // directory to automatically persist so that the contents are remembered when
       // the user revisits the site the next time, uncomment the following line:
@@ -106,8 +118,8 @@
 
       } else {
         // Desktop style: Render the game canvas in a window that can be maximized to fullscreen:
-        canvas.style.width = "min(96vw, 154vh, 1280px)";
-        canvas.style.height = "min(54vw, 86.625vh, 720px)";
+        canvas.style.width = "min(96vw, 153vh, 1280px)";
+        canvas.style.height = "min(54vw, 86.0625vh, 720px)";
       }
 
       document.querySelector("#unity-loading-bar").style.display = "block";
