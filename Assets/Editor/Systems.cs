@@ -108,15 +108,15 @@ public static partial class Station
     }
     [MenuItem("Helio/3 Windows")]
     public static void Desktop(){
-        Build(BuildTarget.StandaloneWindows64,"Build/Win11/The Last of Run.exe");
-        string zip="Build/The-Last-of-Run-v1.1-"+System.DateTime.Now.ToString("yyyyMMdd-HHmmss")+".zip";
-        ZipFile.CreateFromDirectory("Build/Win11",zip);
+        Build(BuildTarget.StandaloneWindows64,"Build/Win12/The Last of Run.exe");
+        string zip="Build/The-Last-of-Run-v1.2-"+System.DateTime.Now.ToString("yyyyMMdd-HHmmss")+".zip";
+        ZipFile.CreateFromDirectory("Build/Win12",zip);
     }
     public static void CaptureBuild(){Build(BuildTarget.StandaloneWindows64,"Build/Capture/The Last of Run.exe");}
     [MenuItem("Helio/4 WebGL")]
     public static void Web(){Build(BuildTarget.WebGL,"Build/Web");}
     static void Build(BuildTarget platform,string path){
-        Create();
+        CheckStation.Run();
         var report=BuildPipeline.BuildPlayer(new[]{ScenePath},path,platform,BuildOptions.None);
         if(report.summary.result!=UnityEditor.Build.Reporting.BuildResult.Succeeded)throw new System.Exception("Build failed: "+platform);
     }

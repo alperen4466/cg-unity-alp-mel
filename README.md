@@ -2,7 +2,7 @@
 
 [Play The Last of Run](https://alperen4466.github.io/cg-unity-alp-mel/) · [Lite mode](https://alperen4466.github.io/cg-unity-alp-mel/?lite=1) · [HD mode](https://alperen4466.github.io/cg-unity-alp-mel/?hd=1)  
 [Full Mission video on Google Drive](https://drive.google.com/file/d/1f3AvaGWfh8k0TapFpBLTFdXGZhl3YDsU/view) · [Presentation slides](Docs/The-Last-of-Run.pptx) · [Windows v1.0 release](https://github.com/alperen4466/cg-unity-alp-mel/releases/tag/v1.0)  
-[Quick Run demo, original v1.0](https://github.com/alperen4466/cg-unity-alp-mel/releases/download/v1.0/The-Last-of-Run-Demo.mp4) · [Windows v1.1](https://github.com/alperen4466/cg-unity-alp-mel/releases/tag/v1.1)  
+[Quick Run demo, original v1.0](https://github.com/alperen4466/cg-unity-alp-mel/releases/download/v1.0/The-Last-of-Run-Demo.mp4) · [Windows and WebGL v1.2](https://github.com/alperen4466/cg-unity-alp-mel/releases/tag/v1.2)  
 **International Balkan University · Computer Graphics · Winter 2026/27**  
 **Team** — Alperen Günışık and Melik Terziqi. Student IDs and individual contributions have not been supplied.
 
@@ -16,9 +16,9 @@ Choose **Full Mission** for a seven-minute rescue or **Quick Run** for the origi
 
 1. Use Unity 6 LTS **6000.0.85f2**, Built-in Render Pipeline, with Web Build Support. Open the folder containing Assets, Packages and ProjectSettings. Allow Package Manager to resolve the manifest. Enable the new Input System if prompted and restart. Check Active Input Handling in Player Settings.
 2. Open Assets/Station/Helio.unity or select **Helio → 1 Create station**. The generated scene is editable. Keep its .meta files and commit the generated Station folder after verifying it. The generator opens an existing scene without rebuilding it.
-3. Run **Helio → Validate station**, then **Helio → 2 Bake probes**. Inspect the lighting data and check the Reflection Probe in the Inspector. If necessary bake its snapshot manually. Review the gate clip in the Animation window and author your own eased keys. Check Visible Meta Files and Force Text.
+3. Run **Helio → Validate station**, then **Helio → 2 Bake probes**. Inspect the lighting data and check the Reflection Probe in the Inspector. If necessary bake its snapshot manually. Select Helio → Animation and choose a gate to open its clip in the Animation window. Author your own eased keys. Validate station checks 25 poses on each gate before building. Check Visible Meta Files and Force Text.
 4. Play the scene. Check all sectors, active physics, graphics settings and controls. Capture three distinct gameplay screens with F9 in the Editor. Add an animated GIF and link all captures here.
-5. Switch to the Windows build profile, then choose **Helio → 3 Windows**. The ZIP goes into Build alongside Win11. For Web select the Web profile and choose **Helio → 4 WebGL**. Run python Source/webpage.py after a fresh build to install the quality selector. Serve Build/Web via HTTP. Test in a private desktop browser. Verify a load time below one minute and at least 30 FPS in Chrome, Edge and Firefox. These are acceptance targets.
+5. Switch to the Windows build profile, then choose **Helio → 3 Windows**. The ZIP goes into Build alongside Win12. For Web select the Web profile and choose **Helio → 4 WebGL**. Run python Source/webpage.py after a fresh build to install the quality selector. Serve Build/Web via HTTP. Test in a private desktop browser. Verify a load time below one minute and at least 30 FPS in Chrome, Edge and Firefox. These are acceptance targets.
 ## Controls
 
 | Input | Action |
@@ -38,9 +38,9 @@ Choose **Full Mission** for a seven-minute rescue or **Quick Run** for the origi
 
 ## Screenshots and verification
 
-The 2 min 24 s video shows a complete automated Full Mission run. The recorder samples 15 frames per simulated second and plays them at 20 frames per second. English captions explain the graphics techniques. The recording is silent and does not demonstrate sound, manual animation authoring or every editor setting. The v1.0 video covers the earlier short route.
+The 2 min 24 s v1.1 video shows a complete automated Full Mission run. The recorder samples 15 frames per simulated second and plays them at 20 frames per second. English captions explain the graphics techniques. The recording is silent and does not demonstrate sound, manual animation authoring or every editor setting. The v1.0 video covers the earlier short route.
 
-The v1.1 Windows test completed Full Mission in 183.68 simulated seconds and Quick Run in 78.70. Human playtime remains unmeasured. The public Lite build reached the Dock in Chrome but displayed 2 and 4 FPS on this test machine. Edge InPrivate reached the menu. See [verification details](Docs/Verification.md) for browser limitations.
+The v1.1 Windows test completed Full Mission in 183.68 simulated seconds and Quick Run in 78.70. Human playtime remains unmeasured. The v1.1 public Lite build reached the Dock in Chrome but displayed 2 and 4 FPS on this test machine. Edge InPrivate reached the menu. See [verification details](Docs/Verification.md) for browser limitations.
 
 ## Course mapping
 
@@ -59,7 +59,7 @@ All object paths refer to the generated Helio scene. M denotes a mandatory item,
 | M mesh | Cell → Beacon, OrbitMesh.Ring | 80 segments, 162 vertices, 160 triangles, UV seam and recalculated normals. |
 | M curve | Surveyor, OrbitMesh.Point | Three interpolation stages implement a cubic Bézier curve. |
 | B CSG, sculpt, voxels and LOD | Outside current scope | No credit claimed. |
-| 3.3 M unwrap | Ion, Source/cell.py | Smart UV projection with island margins and a packed texture. Blender found no overlap. Angular distortion remains. |
+| 3.3 M unwrap | Ion, Source/cell.py | Each flat face uses its own tangent and bitangent axes. Blender packed the islands with padding. The FBX overlap check selected zero UV loops. |
 | M PBR | Tiles, Station.Materials | Albedo, tangent normal and metallic red channel with smoothness in alpha. |
 | M tiling and scrolling | Tiles and Beam | Four by seven repeats per sector. Flux scrolls UV.y with shader time. |
 | M procedural texture | Hull, Source/art.py | Code constructs seams, fasteners, vents and hazard stripes from pixel coordinates. Flux also computes bands per fragment. |
@@ -96,7 +96,7 @@ Alperen Günışık and Melik Terziqi are the named team members. Neither has a 
 
 ## Credits, contributions and AI disclosure
 
-OpenAI Codex prepared the English slides, automated capture and captions. OpenAI Codex generated this prototype, including the C# scripts, shaders, Blender generator, textures, sound synthesis, documentation and tests. The team has yet to confirm individual contributions. The course requires student-authored mandatory features and an explanation of every line and shader node. Replace or independently implement the assessed work and record each member's actual contribution before submission. Codex also prepared the extended mission, test automation and oral practice material. The published history does not satisfy the required history of 20 meaningful student commits across several weeks.
+OpenAI Codex also implemented the UV revisions, gate controls and rendering changes in v1.2. It prepared the English slides, automated capture and captions. OpenAI Codex generated this prototype, including the C# scripts, shaders, Blender generator, textures, sound synthesis, documentation and tests. The team has yet to confirm individual contributions. The course requires student-authored mandatory features and an explanation of every line and shader node. Replace or independently implement the assessed work and record each member's actual contribution before submission. Codex also prepared the extended mission, test automation and oral practice material. The published history does not satisfy the required history of 20 meaningful student commits across several weeks.
 
 - [Unity](https://unity.com/legal) and built-in primitives under the applicable Unity terms.
 - [Input System 1.11.2](https://docs.unity3d.com/Packages/com.unity.inputsystem@1.11/manual/index.html), [Post Processing 3.4.0](https://docs.unity3d.com/Packages/com.unity.postprocessing@3.4/manual/index.html) and [uGUI](https://docs.unity3d.com/Packages/com.unity.ugui@2.0/manual/index.html). See the package LICENSE files for Unity's package terms.

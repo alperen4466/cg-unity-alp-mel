@@ -6,6 +6,40 @@ using System;
 
 public static class CheckStation
 {
+    [MenuItem("Helio/Animation/Edit Dock gate")]
+    public static void Dock(){ EditGate(0); }
+    [MenuItem("Helio/Animation/Edit Foundry gate")]
+    public static void Foundry(){ EditGate(1); }
+    [MenuItem("Helio/Animation/Edit Reactor gate")]
+    public static void Reactor(){ EditGate(2); }
+    static void EditGate(int index){
+        Station.Create();
+        var gate=UnityEngine.Object.FindFirstObjectByType<Mission>().doors[index];
+        Selection.activeGameObject=gate.gameObject;
+        var window=EditorWindow.GetWindow<AnimationWindow>();
+        window.animationClip=gate.clip;
+        window.Focus();
+    }
+    static void CheckGate(Animation gate){
+        var clip=gate.clip;
+        Require(clip && clip.length>0,"Gate animation");
+        var sample=new GameObject("Temporary gate test");
+        try{
+            var origin=gate.transform.localPosition;
+            sample.transform.localPosition=origin;
+            float previous=origin.y;
+            for(int i=0;i<=24;i++){
+                clip.SampleAnimation(sample,clip.length*i/24f);
+                var pos=sample.transform.localPosition;
+                Require(Mathf.Abs(pos.z-origin.z)<.001f && Mathf.Abs(pos.x-origin.x)<.001f,"Airlock drift "+pos);
+                Require(pos.y<=previous+.001f,"Gate reverses direction");
+                if(i==0)Require(Mathf.Abs(pos.y-origin.y)<.001f,"Initial pose");
+                if(i==1)Require(origin.y-pos.y<.08f,"Ease in");
+                if(i==24)Require(pos.y< -1 && previous-pos.y<.08f,"Clearance and ease out");
+                previous=pos.y;
+            }
+        }finally{ UnityEngine.Object.DestroyImmediate(sample); }
+    }
     [MenuItem("Helio/Validate station")]
     public static void Run()
     {
@@ -27,7 +61,7 @@ public static class CheckStation
             Require(model.sharedMesh.uv.Length==model.sharedMesh.vertexCount,"Cell UV count");
             Require(model.GetComponent<Renderer>().bounds.size.magnitude<3,"FBX unit conversion");
         }
-        foreach(var gate in game.doors)Require(gate.clip && gate.clip.length>1,"Gate animation");
+        foreach(var gate in game.doors)CheckGate(gate);
         foreach(var beam in game.lasers)Require(beam.GetComponent<Collider>().isTrigger,"Beam trigger");
         Mesh ring=OrbitMesh.Ring();
         Require(ring.vertexCount==162 && ring.triangles.Length==480,"Annulus topology");

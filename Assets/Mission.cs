@@ -87,6 +87,9 @@ public class Mission : MonoBehaviour
             QualitySettings.shadows=ShadowQuality.Disable;
             post.enabled=false;
             eye.allowHDR=false;
+            eye.farClipPlane=28;
+            QualitySettings.pixelLightCount=1;
+            QualitySettings.realtimeReflectionProbes=false;
         }
         #endif
         Mesh ring=OrbitMesh.Ring();
@@ -183,7 +186,7 @@ public class Mission : MonoBehaviour
             d.localScale=Vector3.one*(.8f+.14f*Mathf.Sin(clock*3));
         }
         for(int i=0;i<cells.Length;i++){
-            var c=cells[i];c.Rotate(Vector3.up,92*dt);
+            var c=cells[i];if(!c.gameObject.activeSelf)continue;c.Rotate(Vector3.up,92*dt);
             Vector3 p=c.position;p.y=1+.18f*Mathf.Sin(clock*2+i);c.position=p;
         }
         for(int i=0;i<lasers.Length;i++){
@@ -219,12 +222,18 @@ public class Mission : MonoBehaviour
             }
         }
     }
+    readonly Dictionary<int,GUIStyle> labelStyles=new Dictionary<int,GUIStyle>();
     void Label(float x,float y,float w,string value,int size,Color color)
     {
-        var style=new GUIStyle(GUI.skin.label){fontSize=size,fontStyle=FontStyle.Bold,alignment=TextAnchor.MiddleLeft};
+        if(Event.current.type!=EventType.Repaint)return;
+        if(!labelStyles.TryGetValue(size,out var style)){
+            style=new GUIStyle(GUI.skin.label){fontSize=size,fontStyle=FontStyle.Bold,alignment=TextAnchor.MiddleLeft};
+            labelStyles[size]=style;
+        }
         style.normal.textColor=color;GUI.Label(new Rect(x,y,w,size+15),value,style);
     }
     void Block(float x,float y,float w,float h,Color c){
+        if(Event.current.type!=EventType.Repaint)return;
         GUI.color=c;GUI.DrawTexture(new Rect(x,y,w,h),Texture2D.whiteTexture);GUI.color=Color.white;
     }
     void OnGUI()

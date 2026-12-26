@@ -142,6 +142,7 @@ public static partial class Station
         var door=Part("Airlock",new Vector3(0,1,25),new Vector3(4,2,.55f),white,true,root);
         var clip=new AnimationClip{legacy=true,wrapMode=WrapMode.ClampForever};
         clip.SetCurve("",typeof(Transform),"localPosition.y",AnimationCurve.EaseInOut(0,1,1.2f,-1.4f));
+        clip.SetCurve("",typeof(Transform),"localPosition.z",AnimationCurve.Constant(0,1.2f,25));
         Save(clip,"Gate"+index+".anim");
         var a=door.AddComponent<Animation>();a.playAutomatically=false;a.AddClip(clip,"Open");a.clip=clip;game.doors[index]=a;
         var drone=Node("Surveyor",new Vector3(0,3,12),root).transform;game.drones[index]=drone;

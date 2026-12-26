@@ -34,3 +34,15 @@ The local WebGL Balanced build reached Dock with 420 seconds on the clock. A two
 - Blender 4.3.2 reimported Ion.fbx. Select Overlap selected zero UV loops. The mean absolute difference between geometric and UV triangle angles was 5.06 degrees and the maximum was 28.09 degrees. Inspect the largest deviations before claiming a distortion-free unwrap.
 - The Windows capture run completed all three sectors in 183.68 simulated seconds and produced 2,884 frames. Use Station.CaptureBuild in Unity batch mode with the Windows target, then launch the resulting player with -flightTest -fullRoute -recordRoute in a visible window. The player writes JPEG frames to FlightTest next to the executable. Use a fresh writable build directory.
 - Editor settings use Visible Meta Files and Force Text. The three gate clips still use code-generated easing. To author a replacement, select the Airlock in each sector and open Window > Animation > Animation. Edit the corresponding Gate0, Gate1 or Gate2 clip. Record the local Y position at the closed and open poses. Use the Curves view to soften the start and stop. Verify the clearance and collision timing during play. Preserve the Open clip binding and save the scene.
+
+## Version 1.2
+
+**Geometry.** Blender 4.3.2 imported the exported FBX with 168 vertices and 158 faces of positive area. Each planar face has its own UV island. Select Overlap selected zero loops. Across triangle corners, the mean absolute difference between UV and geometric angles dropped from 5.06° to 0.002° and the maximum fell from 28.09° to 0.021°. This measures angular distortion. It cannot rule out every visible texture seam.
+
+**Airlocks.** Each gate keeps local Z at 25 throughout its descent. CheckStation samples the actual clip at 25 times, including both endpoints. It checks horizontal drift, monotonic travel, easing and final clearance. The editor shortcuts under Helio → Animation select the relevant object and clip. These checks do not establish student authorship in the Animation window.
+
+**Windows.** Both simulated keyboard runs completed the three sectors and reached the escape pod. Full Mission took 183.68 seconds of simulated time. Quick Run took 78.70 seconds. Neither measures typical first-time play.
+
+**WebGL.** The HUD reuses label styles and draws text and backgrounds only during repaint. Lite uses half resolution on each axis, a 28-unit far plane and one pixel light. The startup timer measures elapsed navigation time until Unity initialization resolves, including any browser delays.
+
+A local diagnostic copy on an RTX 3060 Laptop GPU reached the Dock in both browsers. The initialization counter showed 2.7 s in Chrome Lite and 0.7 s in the in-app browser on Balanced. The F3 display showed 3 and 144 FPS respectively. These are individual readings with different presets, not controlled benchmarks. Chrome fell below target even in Lite. The local test cannot predict public download times.
