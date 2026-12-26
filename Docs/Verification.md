@@ -20,3 +20,9 @@ Verify laser damage, a wrong digit, loss on timeout and restart by hand. Record 
 
 
 Unity WebGL compiled successfully. Chrome opened the start menu and entered the Dock on a local HTTP server. Initial full-resolution samples fell below 30 FPS. The public page uses a reduced render scale by default.
+
+## Version 1.1
+
+Both Windows input simulations completed all three sectors and evacuated. Full Mission took 183.68 simulated seconds with -flightTest -fullRoute -nographics. Quick Run took 78.70 simulated seconds with -flightTest. These times do not measure a first-time human player.
+
+The local WebGL Balanced build reached Dock with 420 seconds on the clock. A two-second sample in the in-app browser on an RTX 3060 Laptop GPU recorded 144 draw frames per second. The first draw took 1.35 seconds on localhost. Earlier Chrome tests fell below 30 FPS even on a blank WebGL control. Sustained performance in Chrome remains unverified.

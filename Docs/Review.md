@@ -12,11 +12,11 @@ Bu sürüm bir çalışma örneğidir. PDF’deki son tarih 25 Aralık 2026, 23.
 
 ## Oyun testi
 
-- [ ] Ana menüde süre ilerlemiyor. Enter ile 300 saniye ve 4 kalkan başlıyor.
+- [ ] Ana menüde süre ilerlemiyor. Enter ile 420 saniyelik tam görev, Q ile 300 saniyelik kısa görev başlıyor. İki modda da dört kalkan var.
 - [ ] WASD ile yürürken bacaklar ters yönlü hareket ediyor. C ile görüş alanı daralıyor.
 - [ ] Uzaktaki hücre tıklaması reddediliyor. Yakındayken E ve fare aynı hücreyi yalnızca bir kez sayıyor.
 - [ ] Lazer kalkanı bir azaltıyor. İki saniyelik koruma çalışıyor. Hasarda parçacık ve ses var.
-- [ ] İlk üç hücreden önce röle açılmıyor. Hatalı rakam diziyi sıfırlıyor. Doğru diziler sırasıyla 213, 3121 ve 13223.
+- [ ] İlk üç hücreden önce röle açılmıyor. Tam görevde A ve D ile işareti turkuaz alanda tutarak hücre başına 12 saniye şarj et. Hatalı rakam diziyi sıfırlıyor. Doğru diziler sırasıyla 213, 3121 ve 13223.
 - [ ] Her açılan kapı aşağı iniyor. Kalkan 4'ü aşmıyor. Son turkuaz çizgiden geçince başarı ekranı geliyor.
 - [ ] Esc, R, süre aşımı ve son kalkanın kaybı doğru sonuç veriyor.
 - [ ] F3 ile FPS, gölge ve görüntü efektleri test edildi. Gerçek bir turu zamanla. 3 dakikadan kısaysa oyuna anlamlı bir görev daha ekle.

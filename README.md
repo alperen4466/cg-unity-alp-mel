@@ -1,13 +1,15 @@
 # The Last of Run • Orbital rescue
 
-[Play The Last of Run](https://alperen4466.github.io/cg-unity-alp-mel/) · [HD mode](https://alperen4466.github.io/cg-unity-alp-mel/?hd=1)  
-[Captioned demo](https://github.com/alperen4466/cg-unity-alp-mel/releases/download/v1.0/The-Last-of-Run-Demo.mp4) · [Windows v1.0](https://github.com/alperen4466/cg-unity-alp-mel/releases/tag/v1.0)  
+[Play The Last of Run](https://alperen4466.github.io/cg-unity-alp-mel/) · [Lite mode](https://alperen4466.github.io/cg-unity-alp-mel/?lite=1) · [HD mode](https://alperen4466.github.io/cg-unity-alp-mel/?hd=1)  
+[Quick Run demo, original v1.0](https://github.com/alperen4466/cg-unity-alp-mel/releases/download/v1.0/The-Last-of-Run-Demo.mp4) · [Windows v1.1](https://github.com/alperen4466/cg-unity-alp-mel/releases/tag/v1.1)  
 **International Balkan University · Computer Graphics · Winter 2026/27**  
 **Team** — Alperen Günışık and Melik Terziqi. Individual contributions pending confirmation.
 
+[Project proposal](Docs/Proposal.md) · [Test notes](Docs/Verification.md) · [Oral exam practice](Docs/Oral-exam.md)
+
 ## Mission
 
-The station has five minutes of reserve power. A stranded astronaut must cross the dock, foundry and reactor before the escape pod can launch. Each sector contains three amber ion cells, moving laser beams and a cyan relay. Returning three cells lets the astronaut enter a short sequence to lower the gate. Laser hits consume shield charges, with two seconds of protection after a hit. Each restored relay recovers one charge up to the maximum of four. Crossing the final cyan strip completes the rescue.
+Choose **Full Mission** for a seven-minute rescue or **Quick Run** for the original five-minute challenge. A stranded astronaut must cross the dock, foundry and reactor before the escape pod can launch. Each sector contains three amber ion cells, moving laser beams and a cyan relay. Collect all three cells and press E near the relay. In Full Mission, steer the gold marker with A and D to keep it inside the moving cyan band. Each of the three signals needs 12 seconds on target. Progress pauses outside the band and survives closing the terminal. After tuning, enter the digits in order to lower the gate. Quick Run goes straight to the digits. Laser hits consume shield charges, with two seconds of protection after a hit. Each restored relay recovers one charge up to the maximum of four. Crossing the final cyan strip completes the rescue.
 
 ## Open and build
 
@@ -15,14 +17,16 @@ The station has five minutes of reserve power. A stranded astronaut must cross t
 2. Open Assets/Station/Helio.unity or select **Helio → 1 Create station**. The generated scene is editable. Keep its .meta files and commit the generated Station folder after verifying it. The generator opens an existing scene without rebuilding it.
 3. Run **Helio → Validate station**, then **Helio → 2 Bake probes**. Inspect the lighting data and check the Reflection Probe in the Inspector. If necessary bake its snapshot manually. Review the gate clip in the Animation window and author your own eased keys. Check Visible Meta Files and Force Text.
 4. Play the scene. Check all sectors, active physics, graphics settings and controls. Capture three distinct gameplay screens with F9 in the Editor. Add an animated GIF and link all captures here.
-5. Switch to the Windows build profile, then choose **Helio → 3 Windows**. The ZIP goes into Build. For Web select the Web profile and choose **Helio → 4 WebGL**. Serve Build/Web via HTTP. Test in a private desktop browser. Verify a load time below one minute and at least 30 FPS in Chrome, Edge and Firefox. These are acceptance targets.
+5. Switch to the Windows build profile, then choose **Helio → 3 Windows**. The ZIP goes into Build alongside Win11. For Web select the Web profile and choose **Helio → 4 WebGL**. Run python Source/webpage.py after a fresh build to install the quality selector. Serve Build/Web via HTTP. Test in a private desktop browser. Verify a load time below one minute and at least 30 FPS in Chrome, Edge and Firefox. These are acceptance targets.
 6. After review, use a course repository named cg-unity-<team-or-surname>. Publish the approved Web files to GitHub Pages or itch.io. Attach the tested desktop ZIP to release v1.0. Link the live site, release and demo here and submit both required links on the course page.
 
 ## Controls
 
 | Input | Action |
 |---|---|
-| Enter or Start | Begin |
+| Enter | Full Mission with signal tracking |
+| Q | Quick Run without tracking |
+| A and D at relay | Follow the moving cyan signal |
 | WASD | Move relative to the deck |
 | Left click | Cast a camera ray at a nearby cell |
 | E | Scan the nearest cell or open a nearby relay |
@@ -35,7 +39,7 @@ The station has five minutes of reserve power. A stranded astronaut must cross t
 
 ## Screenshots and verification
 
-The Windows test collected all nine cells and reached **EVACUATED** in 76.8 seconds of mission time. The demo is a silent, slowed replay of this automated run with explanatory captions. Human playtime, browser frame rates and the published URL are still pending.
+The original Windows v1.0 test collected all nine cells and reached **EVACUATED** in 76.8 seconds of mission time. The demo is a silent, slowed replay of this automated run with explanatory captions. Human playtime, browser frame rates and the published URL are still pending.
 
 ![Title screen](Docs/Captures/0012.jpg)
 ![Dock and first cell](Docs/Captures/0115.jpg)
@@ -43,7 +47,7 @@ The Windows test collected all nine cells and reached **EVACUATED** in 76.8 seco
 ![Foundry](Docs/Captures/0670.jpg)
 ![Evacuation](Docs/Captures/1260.jpg)
 ![Pickup sequence](Docs/Captures/Pickup.gif)
- The published game uses Unity WebGL. The default web page scales rendering to 65% of the canvas dimensions. Use the HD link for full resolution. See Docs/Review.md for the remaining acceptance checks.
+ The published game uses Unity WebGL. Lite renders at 55% on each axis and disables shadows and post-processing. Balanced uses 80% and HD uses 100%. Switching quality restarts the game. The F3 counter measures frames over a wall-clock interval of at least one second. See Docs/Review.md for the remaining acceptance checks.
 
 ## Course mapping
 
@@ -95,7 +99,7 @@ For a vertex of the cell, the model matrix places the mesh in world coordinates.
 
 ## Credits, contributions and AI disclosure
 
-OpenAI Codex generated this prototype, including the C# scripts, shaders, Blender generator, textures, sound synthesis, documentation and tests. The team has yet to confirm individual contributions. The course requires student-authored mandatory features and an explanation of every line and shader node. Replace or independently implement the assessed work and record each member's actual contribution before submission. A local Codex commit does not satisfy the required history of 20 meaningful student commits across several weeks.
+OpenAI Codex generated this prototype, including the C# scripts, shaders, Blender generator, textures, sound synthesis, documentation and tests. The team has yet to confirm individual contributions. The course requires student-authored mandatory features and an explanation of every line and shader node. Replace or independently implement the assessed work and record each member's actual contribution before submission. Codex also prepared the extended mission, test automation and oral practice material. The published history does not satisfy the required history of 20 meaningful student commits across several weeks.
 
 - [Unity](https://unity.com/legal) and built-in primitives under the applicable Unity terms.
 - [Input System 1.11.2](https://docs.unity3d.com/Packages/com.unity.inputsystem@1.11/manual/index.html), [Post Processing 3.4.0](https://docs.unity3d.com/Packages/com.unity.postprocessing@3.4/manual/index.html) and [uGUI](https://docs.unity3d.com/Packages/com.unity.ugui@2.0/manual/index.html). See the package LICENSE files for Unity's package terms.

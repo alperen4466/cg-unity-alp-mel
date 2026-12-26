@@ -108,9 +108,9 @@ public static partial class Station
     }
     [MenuItem("Helio/3 Windows")]
     public static void Desktop(){
-        Build(BuildTarget.StandaloneWindows64,"Build/Windows/The Last of Run.exe");
-        string zip="Build/The-Last-of-Run-v1.0-"+System.DateTime.Now.ToString("yyyyMMdd-HHmmss")+".zip";
-        ZipFile.CreateFromDirectory("Build/Windows",zip);
+        Build(BuildTarget.StandaloneWindows64,"Build/Win11/The Last of Run.exe");
+        string zip="Build/The-Last-of-Run-v1.1-"+System.DateTime.Now.ToString("yyyyMMdd-HHmmss")+".zip";
+        ZipFile.CreateFromDirectory("Build/Win11",zip);
     }
     [MenuItem("Helio/4 WebGL")]
     public static void Web(){Build(BuildTarget.WebGL,"Build/Web");}

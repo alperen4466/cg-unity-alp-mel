@@ -22,7 +22,43 @@ public class Mission : MonoBehaviour
     float clock, invulnerable, noticeUntil, fps;
     Vector3 movement;
     string notice="";
-    bool debug, zoom, console;
+    bool debug, zoom, console, quick;
+    float charge, cursor=.5f, signalTime;
+    int sampledFrames;
+    double sampleStart;
+    const float SecondsPerCell=12;
+    float Limit => quick?300:420;
+    public bool Tuning => console && !quick && charge<3*SecondsPerCell;
+    public float FlightSeconds => clock;
+    public bool Evacuated => phase==4;
+    int Channel => Mathf.Min(2,(int)(charge/SecondsPerCell));
+    float Width => .16f-.02f*bay;
+    float Target {
+        get {
+            float t=signalTime*(.62f+.11f*bay);
+            if(Channel==0)return .5f+.31f*Mathf.Sin(t);
+            if(Channel==1)return .18f+.64f*Mathf.PingPong(t*.38f,1);
+            return .5f+.22f*Mathf.Sin(t)+.12f*Mathf.Sin(2.3f*t);
+        }
+    }
+    public float TrackingError => Target-cursor;
+    void Stabilize(Keyboard keys,float dt){
+        signalTime+=dt;
+        float axis=(keys.dKey.isPressed?1:0)-(keys.aKey.isPressed?1:0);
+        cursor=Mathf.Clamp01(cursor+axis*.59f*dt);
+        if(Mathf.Abs(TrackingError)>Width)return;
+        int before=Channel;
+        charge=Mathf.Min(3*SecondsPerCell,charge+dt);
+        if(before!=Channel || !Tuning)speaker.PlayOneShot(ping);
+    }
+    void SampleFrames(){
+        // Use elapsed wall time. Scaled deltaTime is capped on slow browsers.
+        double now=Time.realtimeSinceStartupAsDouble;
+        sampledFrames++;
+        if(now-sampleStart<1)return;
+        fps=(float)(sampledFrames/(now-sampleStart));
+        sampledFrames=0;sampleStart=now;
+    }
     readonly string[] codes={"213","3121","13223"};
     readonly string[] names={"DOCK","FOUNDRY","REACTOR"};
     AudioClip ping,buzz;
@@ -39,6 +75,20 @@ public class Mission : MonoBehaviour
     void Start()
     {
         ping=Tone(780);buzz=Tone(104);
+        sampleStart=Time.realtimeSinceStartupAsDouble;
+        #if UNITY_WEBGL && !UNITY_EDITOR
+        QualitySettings.shadowDistance=24;
+        QualitySettings.shadowCascades=0;
+        QualitySettings.shadowResolution=ShadowResolution.Low;
+        QualitySettings.antiAliasing=0; // The camera already uses FXAA.
+        QualitySettings.pixelLightCount=2;
+        eye.farClipPlane=36;
+        if(Application.absoluteURL.Contains("lite=1")){
+            QualitySettings.shadows=ShadowQuality.Disable;
+            post.enabled=false;
+            eye.allowHDR=false;
+        }
+        #endif
         Mesh ring=OrbitMesh.Ring();
         foreach(var c in cells){
             GameObject g=new GameObject("Beacon");
@@ -94,14 +144,14 @@ public class Mission : MonoBehaviour
         if(codes[bay][step]-'0'!=key){step=0;Message("Sequence reset",false);return;}
         speaker.PlayOneShot(ping);
         if(++step<codes[bay].Length)return;
-        doors[bay].Play();console=false;step=0;bay++;
+        doors[bay].Play();console=false;step=0;bay++;charge=0;cursor=.5f;signalTime=0;
         integrity=Mathf.Min(4,integrity+1);
         Message(bay==3?"Escape pod ready":"Sector unlocked",true);
     }
     void Update()
     {
         float dt=Time.deltaTime;
-        fps=Mathf.Lerp(fps,1/Mathf.Max(.001f,dt),dt*3);
+        SampleFrames();
         Keyboard k=Keyboard.current;
         Mouse mouse=Mouse.current;
         if(k!=null){
@@ -114,7 +164,9 @@ public class Mission : MonoBehaviour
             #endif
             if(k.f3Key.wasPressedThisFrame)debug=!debug;
             if(k.cKey.wasPressedThisFrame)zoom=!zoom;
-            if(k.enterKey.wasPressedThisFrame && phase==0)phase=1;
+            if(phase==0 && (k.enterKey.wasPressedThisFrame || k.qKey.wasPressedThisFrame)){
+                quick=k.qKey.wasPressedThisFrame;phase=1;
+            }
             if(k.escapeKey.wasPressedThisFrame){
                 if(console)console=false;
                 else if(phase==1)phase=2;else if(phase==2)phase=1;
@@ -138,10 +190,11 @@ public class Mission : MonoBehaviour
             var l=lasers[i];
             Vector3 p=l.position;p.x=5.5f*Mathf.Sin(clock*(.74f+i*.05f)+i);l.position=p;
         }
-        if(clock>=300){phase=3;console=false;return;}
+        if(clock>=Limit){phase=3;console=false;return;}
         if(bay==3 && pilot.position.z>84){phase=4;return;}
         if(k==null)return;
         if(console){
+            if(Tuning){Stabilize(k,dt);return;}
             if(k.digit1Key.wasPressedThisFrame)Key(1);
             else if(k.digit2Key.wasPressedThisFrame)Key(2);
             else if(k.digit3Key.wasPressedThisFrame)Key(3);
@@ -182,12 +235,15 @@ public class Mission : MonoBehaviour
             Block(58,84,560,552,ink);Block(58,84,7,552,mint);
             Label(100,120,460,"ORBITAL RESCUE     /     07",18,mint);
             Label(98,164,500,phase==0?"The Last of Run":phase==2?"PAUSED":phase==3?"SIGNAL LOST":"EVACUATED",48,Color.white);
-            Label(100,250,495,phase==4?"Flight time   "+clock.ToString("0.0")+" s":"Restore three sectors in five minutes.",22,sun);
+            Label(100,250,495,phase==4?"Flight time   "+clock.ToString("0.0")+" s":phase==0?"Track three signals at each relay.  7 min":quick?"Quick run   /   5 min":"Full mission   /   7 min",22,sun);
             Label(100,322,500,"WASD     Move      /      C     Zoom",18,Color.white);
             Label(100,366,500,"E or click     Recover a nearby amber cell",18,Color.white);
-            Label(100,410,500,"E     Use cyan terminal     /     1–3     Enter code",18,Color.white);
+            Label(100,410,500,"E    Terminal    /    A D    Tune    /    1–3    Code",18,Color.white);
             Label(100,454,500,"Avoid red beams.   Esc   Pause   /   R   Restart",17,mint);
-            if(GUI.Button(new Rect(100,529,265,56),phase==0?"START MISSION   [ENTER]":phase==2?"RESUME":"RETRY")){
+            if(phase==0 && GUI.Button(new Rect(377,529,195,56),"QUICK RUN   [Q]   5 min")){
+                quick=true;phase=1;
+            }
+            if(GUI.Button(new Rect(100,529,265,56),phase==0?"FULL MISSION   [ENTER]":phase==2?"RESUME":"RETRY")){
                 if(phase>=3)SceneManager.LoadScene(0);else phase=1;
             }
             return;
@@ -200,10 +256,23 @@ public class Mission : MonoBehaviour
         Label(58,39,310,bay<3?"0"+(bay+1)+"   /   "+names[bay]:"EXTRACTION",22,mint);
         Label(370,39,235,"CELLS   "+collected.Count+" / 9",21,sun);
         Label(615,39,275,"SHIELD   "+integrity+" / 4",21,clock<invulnerable?Color.red:Color.white);
-        Label(1040,39,200,"T − "+Mathf.CeilToInt(300-clock)+" s",21,Color.white);
+        Label(1040,39,200,"T − "+Mathf.CeilToInt(Limit-clock)+" s",21,Color.white);
         Block(325,644,630,50,ink);
-        Label(350,650,590,clock<noticeUntil?notice:bay>=3?"Move north into the escape pod":collected.Count==3*(bay+1)?"Approach the cyan terminal and press E":"Find amber cells on both sides of the deck   /   E",19,mint);
-        if(console){
+        Label(350,650,590,console?(Tuning?"A / D    Move the marker into the cyan band":"Press the digits in order   /   Esc to leave"):clock<noticeUntil?notice:bay>=3?"Move north into the escape pod":collected.Count==3*(bay+1)?"Approach the cyan terminal and press E":"Find amber cells on both sides of the deck   /   E",19,mint);
+        if(Tuning){
+            Block(306,211,668,304,ink);
+            Label(349,235,600,"RELAY   0"+(bay+1)+"    /    STABILIZE CELL   "+(Channel+1)+" OF 3",21,mint);
+            Label(349,281,600,"Hold A or D to follow the moving band.",19,Color.white);
+            Block(354,355,572,7,new Color(.25f,.34f,.46f));
+            Block(354+572*(Target-Width),339,1144*Width,39,mint);
+            Block(348+572*cursor,327,12,63,Color.black);
+            Block(351+572*cursor,329,6,59,sun);
+            for(int j=0;j<3;j++){
+                Block(355+j*193,418,184,8,new Color(.2f,.26f,.39f));
+                Block(355+j*193,418,184*Mathf.Clamp01(charge/SecondsPerCell-j),8,sun);
+            }
+            Label(350,444,600,Mathf.Abs(TrackingError)<=Width?"Charging   /   "+Mathf.FloorToInt(100*charge/(3*SecondsPerCell))+"%":"Off signal   /   Progress saved",18,Color.white);
+        }else if(console){
             Block(405,247,470,214,ink);Label(447,270,400,"RELAY   /   TYPE IN ORDER",20,mint);
             Label(447,319,400,string.Join("   ",codes[bay].ToCharArray()),38,sun);
             Label(447,393,400,"Accepted   "+step+"     /     Esc to close",17,Color.white);

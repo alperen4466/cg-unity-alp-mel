@@ -17,6 +17,7 @@ public class FlightTest : MonoBehaviour
     Mission mission;
     string folder;
     int frame;
+    bool extended;
     IEnumerator Start(){
         Application.runInBackground=true;
         folder=Path.Combine(Application.dataPath,"..","FlightTest");
@@ -24,9 +25,10 @@ public class FlightTest : MonoBehaviour
         mission=FindFirstObjectByType<Mission>();
         device=InputSystem.AddDevice<Keyboard>();
         Time.captureFramerate=30;
-        StartCoroutine(Record());
+        extended=System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-fullRoute")>=0;
+        if(!extended)StartCoroutine(Record());
         yield return new WaitForSeconds(2);
-        yield return Tap(Key.Enter);
+        yield return Tap(extended?Key.Enter:Key.Q);
         yield return new WaitForSeconds(1);
         yield return Tap(Key.C);
         yield return new WaitForSeconds(2);
@@ -42,7 +44,7 @@ public class FlightTest : MonoBehaviour
                 yield return new WaitForSeconds(.6f);
                 yield return Tap(Key.E);
                 yield return new WaitForSeconds(.7f);
-                if(mission.cells[index].gameObject.activeSelf){Debug.LogError("Test missed cell "+index);yield break;}
+                if(mission.cells[index].gameObject.activeSelf){Debug.LogError("Test missed cell "+index);Application.Quit(2);yield break;}
                 yield return Walk(true,0);
                 float plane=z+6+j*7;
                 int guard=0;
@@ -52,6 +54,13 @@ public class FlightTest : MonoBehaviour
             yield return Walk(false,z+23);
             yield return Tap(Key.E);
             yield return new WaitForSeconds(1);
+            int budget=2400;
+            while(mission.Tuning && budget-->0){
+                float error=mission.TrackingError;
+                if(Mathf.Abs(error)<.04f)Press();else Press(error>0?Key.D:Key.A);
+                yield return null;
+            }
+            Press();yield return null;
             foreach(char n in codes[i]){
                 yield return Tap(n=='1'?Key.Digit1:n=='2'?Key.Digit2:Key.Digit3);
                 yield return new WaitForSeconds(.45f);
@@ -61,7 +70,8 @@ public class FlightTest : MonoBehaviour
             Debug.Log("Flight test completed sector "+(i+1));
         }
         yield return new WaitForSeconds(3);
-        Debug.Log("Flight test finished");Application.Quit();
+        Debug.Log("Flight test finished, evacuation="+mission.Evacuated+" time="+mission.FlightSeconds);
+        Application.Quit(mission.Evacuated?0:2);
     }
     void Press(params Key[] keys){InputSystem.QueueStateEvent(device,new KeyboardState(keys));}
     IEnumerator Tap(Key key){Press(key);yield return null;Press();yield return null;}
